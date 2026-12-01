@@ -5,11 +5,20 @@ import type {
   Page,
   UserDto,
 } from "@buntu-commons/contracts";
-import { post, request, useData } from "../../lib/api";
+import { request, useData, useLocations } from "../../lib/api";
 export function Admin({ mode }: { mode: "resources" | "locations" | "users" }) {
-  const { data: locations } = useData<LocationDto[]>("/locations");
+  const { data: locations } = useLocations();
+  const [page, setPage] = useState(1),
+    [search, setSearch] = useState("");
   const { data, error, refresh } = useData<unknown>(
-    "/" + mode + (mode === "resources" ? "?pageSize=100" : ""),
+    "/" +
+      mode +
+      "?" +
+      new URLSearchParams({
+        page: String(page),
+        pageSize: "20",
+        search,
+      }).toString(),
   );
   const [message, setMessage] = useState(""),
     [pending, setPending] = useState(false),
@@ -35,10 +44,11 @@ export function Admin({ mode }: { mode: "resources" | "locations" | "users" }) {
   }
   const resources =
       mode === "resources" ? (data as Page<ResourceDto> | null)?.items : [],
-    places = mode === "locations" ? (data as LocationDto[] | null) : [],
+    places =
+      mode === "locations" ? (data as Page<LocationDto> | null)?.items : [],
     users =
       mode === "users"
-        ? (data as (UserDto & { active: boolean })[] | null)
+        ? (data as Page<UserDto & { active: boolean }> | null)?.items
         : [];
   return (
     <>
@@ -49,6 +59,19 @@ export function Admin({ mode }: { mode: "resources" | "locations" | "users" }) {
           Keep the space welcoming, useful, and ready for everyone.
         </p>
       </header>
+      <div className="filter-bar">
+        <label>
+          Search {mode}
+          <input
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder={mode === "users" ? "Name or email" : "Name"}
+          />
+        </label>
+      </div>
       {error && (
         <p role="alert" className="error">
           {error}
@@ -277,9 +300,25 @@ export function Admin({ mode }: { mode: "resources" | "locations" | "users" }) {
         ))}
       </div>
       {!data && !error && <p>Loading…</p>}
-      <p className="small muted">
-        Administration lists show up to 100 records in this first release.
-      </p>
+      {data && (
+        <div className="pagination">
+          <button disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+            Previous
+          </button>
+          <span>
+            Page {page} · {(data as Page<unknown>).total} {mode}
+          </span>
+          <button
+            disabled={
+              page * (data as Page<unknown>).pageSize >=
+              (data as Page<unknown>).total
+            }
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </>
   );
 }

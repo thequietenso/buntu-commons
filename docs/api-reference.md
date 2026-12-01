@@ -4,7 +4,7 @@ All Nest routes below are prefixed `/api/v1`. Send JSON and `Authorization: Bear
 
 ## Common responses
 
-- Resource/booking pages: `{items,page,pageSize,total}`; page defaults 1, pageSize 30, accepted range 1–100.
+- Resource/booking/location/user pages: `{items,page,pageSize,total}`; page defaults 1, pageSize 30, accepted range 1–100.
 - Auth: `{accessToken,user:{id,name,email,role}}`; no password hash.
 - Booking: `{id,resourceId,userId,startsAt,endsAt,status,checkedInAt,actualEndAt,createdAt}`. Detail/list also include resource/location where returned; mutation responses need not.
 - Resource: `{id,locationId,name,type,capacity,amenities,status,version}`; read responses include location.
@@ -21,14 +21,14 @@ All Nest routes below are prefixed `/api/v1`. Send JSON and `Authorization: Bear
 | GET | `/api/v1/auth/me` | Signed in | Current safe user; disabled users rejected. |
 | POST | `/api/v1/auth/ws-ticket` | Signed in | Empty body → ticket,expiresAt; single-use 30-second credential. |
 | POST | `/api/v1/internal/ws-tickets/consume` | Internal secret | ticket → userId,connectionExpiresAt; atomic consume and active-account check. Not a browser mutation endpoint. |
-| GET | `/api/v1/users` | ADMIN | Up to 100 safe user records with active status, newest first. |
+| GET | `/api/v1/users` | ADMIN | page,pageSize,search (name/email) → safe user page with active status; stable createdAt/id ordering. |
 | PATCH | `/api/v1/users/:id` | ADMIN | Optional role,active → safe updated user; audit recorded. |
-| GET | `/api/v1/locations` | Signed in | Up to 100 locations sorted by name. |
+| GET | `/api/v1/locations` | Signed in | page,pageSize,search (name) → location page with stable name/id ordering. |
 | GET | `/api/v1/locations/:id` | Signed in | One location. |
 | POST | `/api/v1/locations` | ADMIN | name,timezone (valid IANA) → location. |
 | PATCH | `/api/v1/locations/:id` | ADMIN | Optional name,timezone,active → updated location and resource invalidations. |
 | DELETE | `/api/v1/locations/:id` | ADMIN | Deactivates location; existing bookings retained. |
-| GET | `/api/v1/resources` | Signed in | page,pageSize,locationId,type,amenity filters → resource page. |
+| GET | `/api/v1/resources` | Signed in | page,pageSize,search (name),locationId,type,amenity filters → resource page. |
 | GET | `/api/v1/resources/availability` | Signed in | Same filters plus startsAt,endsAt; defaults current instant → page of resource,status,nextChangeAt,upcomingStartsAt,upcomingStatus. No member data. |
 | GET | `/api/v1/resources/:id` | Signed in | Resource and location. |
 | POST | `/api/v1/resources` | ADMIN | locationId,name,type; capacity default 1, amenities default [] → resource. |

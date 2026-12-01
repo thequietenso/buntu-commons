@@ -47,6 +47,36 @@ test("member reserves, Rust updates another browser, staff verifies QR token and
     await ownerPage
       .getByRole("combobox", { name: "Location", exact: true })
       .selectOption(venue);
+    await ownerPage
+      .getByLabel("Start (Africa/Nairobi)", { exact: true })
+      .fill("2030-01-01T10:00");
+    await ownerPage.getByLabel("End", { exact: true }).fill("2030-01-01T11:00");
+    const future = ownerPage.waitForResponse(
+      (r) =>
+        r.url().includes("/resources/availability") &&
+        r.url().includes("startsAt="),
+    );
+    await ownerPage
+      .getByRole("button", { name: "Check availability", exact: true })
+      .click();
+    await future;
+    const live = ownerPage.waitForResponse((r) =>
+      r.url().includes("/resources/availability"),
+    );
+    await ownerPage
+      .getByRole("link", { name: "Live board", exact: true })
+      .click();
+    expect(
+      new URL((await live).url()).searchParams.has("startsAt"),
+      "live board must not inherit future browse interval",
+    ).toBe(false);
+    await settled(ownerPage);
+    await ownerPage
+      .getByRole("link", { name: "Explore spaces", exact: true })
+      .click();
+    await ownerPage
+      .getByRole("combobox", { name: "Location", exact: true })
+      .selectOption(venue);
     const card = ownerPage.locator(".resource-card").filter({
       has: ownerPage.getByRole("heading", { name: "Desk D-01", exact: true }),
     });

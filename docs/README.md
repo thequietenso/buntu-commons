@@ -16,3 +16,5 @@ Read in order:
 Historical design/planning artifacts: [approved design](superpowers/specs/2026-12-01-buntu-commons-design.md) and [implementation plan](superpowers/plans/2026-12-01-buntu-commons-implementation.md). Their planning-time status is not runtime evidence. Current implementation claims live in verification.md.
 
 The source brief retains its original Word filename beside the project; current product naming is Buntu Commons.
+
+Independent review: [original report, fixes and deferred minor](review.md).

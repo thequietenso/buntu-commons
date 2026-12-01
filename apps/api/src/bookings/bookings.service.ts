@@ -23,6 +23,7 @@ export class BookingsService {
     );
     return this.db.$transaction(async (tx) => {
       const r = await lockResource(tx, input.resourceId);
+      parseBookingInterval(input.startsAt, input.endsAt, new Date());
       if (r.status !== "ACTIVE" || !r.location.active)
         throw new ConflictException("Resource is out of service");
       const clash = await tx.booking.findFirst({
@@ -37,6 +38,7 @@ export class BookingsService {
         throw new ConflictException(
           "This interval was just reserved. Choose another time.",
         );
+      parseBookingInterval(input.startsAt, input.endsAt, new Date());
       const b = await tx.booking.create({
         data: { resourceId: r.id, userId: a.id, ...interval },
       });

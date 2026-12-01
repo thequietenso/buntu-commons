@@ -24,3 +24,7 @@ export function formatTime(iso: string, timezone = "Africa/Nairobi") {
     ")"
   );
 }
+
+export function boundaryDelay(next: number, now: number) {
+  return Math.min(86400000, Math.max(100, next - now + 100));
+}

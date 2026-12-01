@@ -25,7 +25,7 @@ Access tokens stay in browser memory and expire after 15 minutes; reload signs o
 
 Both native backend services bind loopback. Configure WEB_ORIGIN exactly. Internal requests require a separate strong shared secret, not CORS. Events contain identifiers/version/time only, never member names, email, QR or JWT credentials. Roles are venue-wide in this deployment, not per-location staff assignments.
 
-JSON bodies are limited to 16 KiB; resource/booking pages accept 1–100 items. Login allows five attempts per minute per IP in the single-instance process. Admin location/user lists have a 100-record first-release cap. There is no distributed rate-limit store.
+JSON bodies are limited to 16 KiB; resource/booking pages accept 1–100 items. Login allows five attempts per minute per IP in the single-instance process. Admin users/locations/resources use paginated searchable lists; individual requests cap at 100 records, not the total reachable data. There is no distributed rate-limit store.
 
 ## Reliability boundaries
 

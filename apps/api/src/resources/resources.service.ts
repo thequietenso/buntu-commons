@@ -26,11 +26,15 @@ export class ResourcesService {
       locationId?: string;
       type?: "DESK" | "MEETING_ROOM" | "TRAINING_SEAT";
       amenity?: string;
+      search?: string;
     },
     s?: Date,
     e?: Date,
   ) {
     const where = {
+      ...(q.search
+        ? { name: { contains: q.search, mode: "insensitive" as const } }
+        : {}),
       ...(q.locationId ? { locationId: q.locationId } : {}),
       ...(q.type ? { type: q.type } : {}),
       ...(q.amenity ? { amenities: { has: q.amenity } } : {}),

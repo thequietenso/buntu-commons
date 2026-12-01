@@ -8,12 +8,13 @@ import {
   Body,
   Req,
   UseGuards,
+  Query,
 } from "@nestjs/common";
 import { z } from "zod";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { JwtGuard } from "../auth/jwt.guard.js";
 import { admin, type Request } from "../common/security.js";
-import { parse, id, name } from "../common/validation.js";
+import { parse, id, name, pageSchema } from "../common/validation.js";
 import { appendResourceEvent, audit } from "../events/event-factory.js";
 const timezone = z
   .string()
@@ -30,8 +31,24 @@ const timezone = z
 @UseGuards(JwtGuard)
 export class LocationsController {
   constructor(private db: PrismaService) {}
-  @Get() list() {
-    return this.db.location.findMany({ orderBy: { name: "asc" }, take: 100 });
+  @Get() async list(@Query() query: unknown) {
+    const q = parse(
+      pageSchema.pick({ page: true, pageSize: true, search: true }),
+      query,
+    );
+    const where = q.search
+      ? { name: { contains: q.search, mode: "insensitive" as const } }
+      : {};
+    const [items, total] = await Promise.all([
+      this.db.location.findMany({
+        where,
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+        skip: (q.page - 1) * q.pageSize,
+        take: q.pageSize,
+      }),
+      this.db.location.count({ where }),
+    ]);
+    return { items, total, page: q.page, pageSize: q.pageSize };
   }
   @Get(":id") get(@Param("id") key: string) {
     return this.db.location.findUniqueOrThrow({ where: { id: id(key) } });

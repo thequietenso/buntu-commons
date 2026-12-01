@@ -52,3 +52,11 @@ All commands exited 0 on the source checkpoint prepared on 2026-12-01:
 - Separate clean manifest/source copy: `npm ci`, Prisma generation and all Node workspace builds passed with no inherited node_modules or copied generated client. This is clean-install evidence, not a deployment.
 
 Independent review is the next gate; exact executable commit and review dispositions will be appended after that gate.
+
+### Independent review and post-fix acceptance
+
+The independent reviewer inspected `0e1c0fb` and reported six Important defects, no Critical defects and one Minor UX issue. Every Important defect was reproduced by an author-run failing regression, fixed in one pass, and verified by the full suite. See review.md for original findings, exact dispositions and declined-scope rulings. No second independent approval of the fix commit is claimed.
+
+Post-fix commands all exited 0: `npm run build`, `npm run lint`, `npm test` (2 workspace, 9 API unit, 10 frontend, 4 Rust boundary tests), `npm run test:db` (25 real tests/subtests), and the complete Playwright journey with screenshots (one journey, 30.7 seconds in this run). The journey now also proves future-search → current-board navigation clears interval state. Database tests now prove 101 user/location records remain reachable and an actual blocked request cannot insert a past-start booking. Same-query REST failure preserves a visibly stale snapshot; long timers are bounded.
+
+The one deferred minor is administration edit/name preservation on a failed save. Hosted deployment/managed database acceptance and hosted Actions remain unexecuted. This source is suitable for local capstone review, not a claim of production certification.

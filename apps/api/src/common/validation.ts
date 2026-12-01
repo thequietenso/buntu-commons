@@ -11,6 +11,7 @@ export function parse<T>(schema: z.ZodType<T>, value: unknown): T {
 export const uuid = z.string().uuid();
 export const name = z.string().trim().min(1).max(120);
 export const pageSchema = z.object({
+  search: z.string().trim().max(120).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(30),
   locationId: uuid.optional(),

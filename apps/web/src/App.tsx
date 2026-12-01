@@ -131,7 +131,7 @@ function Shell() {
               path="/board"
               element={
                 <Protected>
-                  <Board />
+                  <Board key="live-board" />
                 </Protected>
               }
             />
@@ -139,7 +139,7 @@ function Shell() {
               path="/spaces"
               element={
                 <Protected>
-                  <Board browse />
+                  <Board key="space-browser" browse />
                 </Protected>
               }
             />
@@ -189,7 +189,7 @@ function Shell() {
                 path={"/admin/" + mode}
                 element={
                   <Protected role="admin">
-                    <Admin mode={mode} />
+                    <Admin key={mode} mode={mode} />
                   </Protected>
                 }
               />

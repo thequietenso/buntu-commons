@@ -15,7 +15,14 @@ import { z } from "zod";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { JwtGuard } from "../auth/jwt.guard.js";
 import { admin, type Request } from "../common/security.js";
-import { parse, id, name, uuid, pageSchema } from "../common/validation.js";
+import {
+  parse,
+  id,
+  name,
+  uuid,
+  pageSchema,
+  instant,
+} from "../common/validation.js";
 import { ResourcesService } from "./resources.service.js";
 const fields = {
   name,
@@ -36,8 +43,8 @@ export class ResourcesController {
     const s = new Date(startsAt),
       e = new Date(endsAt);
     if (
-      !/(Z|[+-]\d{2}:\d{2})$/i.test(startsAt) ||
-      !/(Z|[+-]\d{2}:\d{2})$/i.test(endsAt) ||
+      !instant.safeParse(startsAt).success ||
+      !instant.safeParse(endsAt).success ||
       !Number.isFinite(+s) ||
       !Number.isFinite(+e) ||
       +e <= +s

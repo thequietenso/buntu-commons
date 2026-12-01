@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { toBookingInstant } from "./time";
+import { toBookingInstant, boundaryDelay } from "./time";
 test("venue wall time is not interpreted in browser local timezone", () =>
   expect(toBookingInstant("2027-01-01T12:00", "Africa/Nairobi")).toBe(
     "2027-01-01T09:00:00Z",
@@ -16,3 +16,12 @@ test("supports non-hour offsets", () =>
   expect(toBookingInstant("2027-01-01T12:00", "Asia/Kathmandu")).toBe(
     "2027-01-01T06:15:00Z",
   ));
+
+test("distant reservation timer never overflows browser signed 32-bit delay", () => {
+  const delay = boundaryDelay(
+    Date.parse("2027-02-01T00:00Z"),
+    Date.parse("2027-01-01T00:00Z"),
+  );
+  expect(delay).toBeLessThanOrEqual(2147483647);
+  expect(delay).toBeGreaterThanOrEqual(60000);
+});

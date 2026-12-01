@@ -6,23 +6,42 @@ import {
   Body,
   Req,
   UseGuards,
+  Query,
 } from "@nestjs/common";
 import { z } from "zod";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { JwtGuard } from "../auth/jwt.guard.js";
 import { admin, type Request } from "../common/security.js";
-import { parse, id } from "../common/validation.js";
+import { parse, id, pageSchema } from "../common/validation.js";
 @Controller("users")
 @UseGuards(JwtGuard)
 export class UsersController {
   constructor(private db: PrismaService) {}
-  @Get() list(@Req() r: Request) {
+  @Get() async list(@Req() r: Request, @Query() query: unknown) {
     admin(r.user);
-    return this.db.user.findMany({
-      select: { id: true, name: true, email: true, role: true, active: true },
-      orderBy: { createdAt: "desc" },
-      take: 100,
-    });
+    const q = parse(
+      pageSchema.pick({ page: true, pageSize: true, search: true }),
+      query,
+    );
+    const where = q.search
+      ? {
+          OR: [
+            { name: { contains: q.search, mode: "insensitive" as const } },
+            { email: { contains: q.search, mode: "insensitive" as const } },
+          ],
+        }
+      : {};
+    const [items, total] = await Promise.all([
+      this.db.user.findMany({
+        where,
+        select: { id: true, name: true, email: true, role: true, active: true },
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        skip: (q.page - 1) * q.pageSize,
+        take: q.pageSize,
+      }),
+      this.db.user.count({ where }),
+    ]);
+    return { items, total, page: q.page, pageSize: q.pageSize };
   }
   @Patch(":id") async update(
     @Req() r: Request,

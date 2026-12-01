@@ -4,12 +4,12 @@ import type {
   Page,
   LocationDto,
 } from "@buntu-commons/contracts";
-import { post, useData } from "../../lib/api";
+import { post, useData, useLocations } from "../../lib/api";
 import { connectBoard } from "../../lib/realtime";
 import { ResourceCard } from "../../components/ResourceCard";
-import { toBookingInstant } from "../../lib/time";
+import { toBookingInstant, boundaryDelay } from "../../lib/time";
 export function Board({ browse = false }: { browse?: boolean }) {
-  const { data: locations } = useData<LocationDto[]>("/locations");
+  const { data: locations } = useLocations();
   const [locationId, setLocation] = useState(""),
     [type, setType] = useState(""),
     [amenity, setAmenity] = useState(""),
@@ -30,9 +30,8 @@ export function Board({ browse = false }: { browse?: boolean }) {
     ...(amenity ? { amenity } : {}),
   });
   const { data, error, refresh } = useData<Page<AvailabilityDto>>(
-    ready
-      ? "/resources/availability?" + q.toString() + interval + "&sync=" + tick
-      : "",
+    ready ? "/resources/availability?" + q.toString() + interval : "",
+    { retainOnRefresh: true, refreshKey: tick },
   );
   const [lastSync, setLastSync] = useState("");
   useEffect(() => {
@@ -69,7 +68,7 @@ export function Board({ browse = false }: { browse?: boolean }) {
       .flatMap((i) => (i.nextChangeAt ? [+new Date(i.nextChangeAt)] : []))
       .filter((t) => t > Date.now());
     const next = future.length ? Math.min(...future) : Date.now() + 60000;
-    const timer = setTimeout(refresh, Math.max(100, next - Date.now() + 100));
+    const timer = setTimeout(refresh, boundaryDelay(next, Date.now()));
     return () => clearTimeout(timer);
   }, [data, browse, refresh]);
   const counts = {
@@ -87,14 +86,20 @@ export function Board({ browse = false }: { browse?: boolean }) {
             Desks for deep focus. Rooms for fresh ideas. A commons for everyone.
           </p>
         </div>
-        <span className={"connection " + (state === "live" ? "connected" : "")}>
+        <span
+          className={
+            "connection " + (state === "live" && !error ? "connected" : "")
+          }
+        >
           {browse
             ? "Choose your time"
-            : state === "live"
-              ? "● Live updates"
-              : state === "connecting"
-                ? "◌ Connecting…"
-                : "○ Disconnected · data may be stale"}
+            : error
+              ? "○ Snapshot stale · refresh failed"
+              : state === "live"
+                ? "● Live updates"
+                : state === "connecting"
+                  ? "◌ Connecting…"
+                  : "○ Disconnected · data may be stale"}
         </span>
       </header>
       <section className="stats" aria-label="Resources on this page">

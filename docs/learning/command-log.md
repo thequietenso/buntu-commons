@@ -94,3 +94,9 @@ Full outputs remain in ignored local .superpowers logs; exact final counts/revis
 Cleanup: `npm uninstall -w @buntu-commons/api class-validator class-transformer` removed unused parallel validation packages after choosing strict Zod; the resulting audit still reported zero vulnerabilities.
 
 Clean-install verification: a fresh scratch copy containing manifests/source (no node_modules, .env or generated Prisma client) ran `npm ci`, `npm run db:generate`, then contracts/API/web builds successfully. It did not connect to a database. Final full local regression passed all eight checks listed in verification.md; the browser check regenerated synthetic screenshots only.
+
+### Independent review fix pass
+
+A separate reviewer found six Important defects. Before fixing each, regressions reproduced the issue: actual future-search → live-board navigation retained startsAt; a long delay overflowed; a real database row lock carried a request past its start; availability accepted invalid calendar dates; failed refresh discarded its snapshot; and lists hid the 101st administration record. The author fixed these and ran the complete suite again: build/lint green, 9 API unit tests, 10 frontend tests, 4 Rust boundary tests, 25 database/service tests and the full Playwright journey. No second reviewer pass is claimed. The original report and one deferred minor are in review.md.
+
+Learning point: a per-page size limit is not permission to hide all records beyond that size. The updated users/locations/resources contracts expose stable pages and search, and location selectors explicitly fetch all server pages.

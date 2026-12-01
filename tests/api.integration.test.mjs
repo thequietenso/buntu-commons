@@ -575,6 +575,128 @@ test("real API roles, resources, bookings and check-in", async (t) => {
       },
     );
     await t.test(
+      "availability rejects invalid calendar dates and date-only pseudo-offsets",
+      async () => {
+        for (const bad of ["2027-02-30T10:00:00Z", "2027-01-01Z"]) {
+          const q = new URLSearchParams({
+            locationId: location.id,
+            startsAt: bad,
+            endsAt: "2027-04-01T11:00:00Z",
+          });
+          assert.equal(
+            (
+              await req(
+                "/resources/availability?" + q,
+                "GET",
+                undefined,
+                member.accessToken,
+              )
+            ).status,
+            400,
+          );
+        }
+      },
+    );
+    await t.test(
+      "booking revalidates server time after waiting for the location lock",
+      async () => {
+        const client = await pool.connect();
+        await client.query("BEGIN");
+        try {
+          await client.query(
+            'SELECT id FROM "Location" WHERE id=$1 FOR UPDATE',
+            [location.id],
+          );
+          const startsAt = new Date(Date.now() + 1000).toISOString();
+          const pending = req(
+            "/bookings",
+            "POST",
+            {
+              resourceId: resource.id,
+              startsAt,
+              endsAt: new Date(Date.now() + 600000).toISOString(),
+            },
+            member.accessToken,
+          );
+          await delay(1800);
+          await client.query("COMMIT");
+          const response = await pending;
+          assert.equal(
+            response.status,
+            400,
+            "start became past while blocked by database lock",
+          );
+          const rows = await pool.query(
+            'SELECT id FROM "Booking" WHERE "resourceId"=$1 AND "startsAt"=$2',
+            [resource.id, startsAt],
+          );
+          assert.equal(rows.rowCount, 0);
+        } finally {
+          await client.query("ROLLBACK");
+          client.release();
+        }
+      },
+    );
+    await t.test(
+      "administration reaches users and locations beyond the first hundred",
+      async () => {
+        const marker = "pagination-" + suffix;
+        let userIds = [],
+          locationIds = [];
+        try {
+          userIds = (
+            await pool.query(
+              `INSERT INTO "User" (id,name,email,"passwordHash") SELECT gen_random_uuid(),'Pagination user',$1||n::text||'@example.test','not-a-login' FROM generate_series(1,101) n RETURNING id`,
+              [marker],
+            )
+          ).rows.map((x) => x.id);
+          locationIds = (
+            await pool.query(
+              `INSERT INTO "Location" (id,name,timezone) SELECT gen_random_uuid(),$1||lpad(n::text,3,'0'),'UTC' FROM generate_series(1,101) n RETURNING id`,
+              [marker],
+            )
+          ).rows.map((x) => x.id);
+          for (const route of ["users", "locations"]) {
+            const first = await req(
+              "/" + route + "?page=1&pageSize=100&search=" + marker,
+              "GET",
+              undefined,
+              admin.accessToken,
+            );
+            const second = await req(
+              "/" + route + "?page=2&pageSize=100&search=" + marker,
+              "GET",
+              undefined,
+              admin.accessToken,
+            );
+            assert.ok(
+              Array.isArray(first.data.items),
+              "stable paginated list envelope is required",
+            );
+            assert.equal(first.data.total, 101);
+            assert.equal(first.data.items.length, 100);
+            assert.equal(second.data.items.length, 1);
+            assert.equal(
+              new Set(
+                [...first.data.items, ...second.data.items].map((x) => x.id),
+              ).size,
+              101,
+            );
+          }
+        } finally {
+          if (userIds.length)
+            await pool.query('DELETE FROM "User" WHERE id=ANY($1::uuid[])', [
+              userIds,
+            ]);
+          if (locationIds.length)
+            await pool.query(
+              'DELETE FROM "Location" WHERE id=ANY($1::uuid[])',
+              [locationIds],
+            );
+        }
+      },
+    );
+    await t.test(
       "outbox payload has only non-personal invalidation fields",
       async () => {
         const { rows } = await pool.query('SELECT payload FROM "OutboxEvent"');

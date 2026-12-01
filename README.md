@@ -7,7 +7,7 @@ A coworking and learning-hub booking application: reserve desks and meeting room
 - **Source implementation:** connected NestJS/React/PostgreSQL/Rust application implemented on `feat/buntu-commons`.
 - **Local checks:** builds, API/database tests, Rust checks and a real multi-browser journey have passed; see [verification evidence](docs/verification.md) for exact scope and revision.
 - **Runtime acceptance:** local disposable PostgreSQL only. Kennedy's DATABASE_URL has not been used. **Not deployed.**
-- **Independent review:** pending at this checkpoint; findings and fixes will be recorded before final handoff. Hosted CI is manual-dispatch only and has not run.
+- **Independent review:** complete on the pre-fix snapshot; all six important findings were fixed with RED→GREEN regressions and a green full suite. One minor admin form-preservation issue is explicitly deferred in [review dispositions](docs/review.md). Hosted CI is manual-dispatch only and has not run.
 
 ## Preview
 
@@ -81,7 +81,7 @@ Start with [DOM structure](docs/01-dom-structure.md) and [project structure](doc
 
 ## Operational limits
 
-Single API/outbox worker and Rust instance; no distributed queue/rate limiter. Access token is memory-only (reload signs out); WebSocket authorization is renewed at most every 60 seconds. Admin lists currently cap at 100 records. Historical token/event cleanup, production TLS/reverse proxy and hosted-provider migration permissions need separate deployment work. The local test cluster uses loopback-only trust authentication; do not copy that to production.
+Single API/outbox worker and Rust instance; no distributed queue/rate limiter. Access token is memory-only (reload signs out); WebSocket authorization is renewed at most every 60 seconds. Administration lists are paginated/searchable; location selectors load every page. Historical token/event cleanup, production TLS/reverse proxy and hosted-provider migration permissions need separate deployment work. The local test cluster uses loopback-only trust authentication; do not copy that to production.
 
 ## Owner and license
 
