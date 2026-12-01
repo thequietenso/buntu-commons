@@ -14,7 +14,7 @@ Status: Approved for Native execution by Kennedy on 2026-12-01. Planning-time co
 
 ## Global Constraints
 
-- Root: `/home/hersa/Documents/PLP-Academy/Capstone/buntu-commons/`.
+- Root: `~/Documents/PLP-Academy/Capstone/buntu-commons/`.
 - Product/UI name: **Buntu Commons**. Slug: `buntu-commons`; npm scope: `@buntu-commons/*`. Preserve the original supplied DOCX filename beside the project.
 - npm members: exactly `apps/api`, `apps/web`, `packages/contracts`; Rust uses `apps/realtime/Cargo.toml` and its own Cargo.lock.
 - One modular NestJS API owns all domain decisions; Rust only distributes events. No Redis, payments, mobile app or multi-tenant organization layer.
