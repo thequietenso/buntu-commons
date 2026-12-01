@@ -12,6 +12,7 @@ Read in order:
 8. [Demo story](demo.md)
 9. [Actual commands](learning/command-log.md) and [dependency decisions](learning/dependencies.md)
 10. [Verification, review and limitations](verification.md)
+11. [Five-person team roles and section ownership](team-roles.md)
 
 Historical design/planning artifacts: [approved design](superpowers/specs/2026-12-01-buntu-commons-design.md) and [implementation plan](superpowers/plans/2026-12-01-buntu-commons-implementation.md). Their planning-time status is not runtime evidence. Current implementation claims live in verification.md.
 
