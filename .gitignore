@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.worktrees/
+.superpowers/
+apps/api/src/generated/
+apps/realtime/target/
+playwright-report/
+test-results/
+.local/
+*.log
