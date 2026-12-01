@@ -1,0 +1,8 @@
+node_modules/
+**/dist/
+**/generated/
+**/target/
+.local/
+.superpowers/
+.worktrees/
+package-lock.json

@@ -10,7 +10,7 @@
 
 **Spec:** `../specs/2026-12-01-buntu-commons-design.md`; also read `../../01-dom-structure.md` and `../../02-project-structure.md`.
 
-Status: PLAN ONLY — awaiting review and execution-method choice. Commands below are planned unless explicitly recorded as executed in `docs/learning/command-log.md`.
+Status: Approved for Native execution by Kennedy on 2026-12-01. Planning-time command examples below are not execution evidence; see docs/verification.md and the learning command log for actual results. Commands below are planned unless explicitly recorded as executed in `docs/learning/command-log.md`.
 
 ## Global Constraints
 

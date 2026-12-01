@@ -1,6 +1,6 @@
 # DOM and page structure — proposed
 
-Status: design approved by Kennedy on 2026-12-01, including the product rename to Buntu Commons. Implementation has not started. Buntu Commons is both the product name and the fictional demonstration venue.
+Status: design approved by Kennedy on 2026-12-01, including the product rename to Buntu Commons. Implemented routes and real-browser captures are documented in verification.md. Buntu Commons is both the product name and the fictional demonstration venue.
 
 ## Shared semantic shell
 
