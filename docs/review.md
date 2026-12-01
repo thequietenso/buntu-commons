@@ -103,3 +103,14 @@ Failed administration saves currently clear the name/editing context after displ
 The transactional and authorization foundations are sound, but current-time display, long-range scheduling, post-lock time validation and outage presentation have concrete correctness defects. The existing passing tests do not exercise these paths.
 
 **Review scope:** Inspected branch diff/history, source, relevant tests, approved spec/plan and ledger rulings; ran isolated read-only probes. No integration tests, migrations or seeds were run. No files or Git state were modified; the checkout remained clean at `0e1c0fb`.
+
+## Executor decisions retained from the implementation ledger
+
+- Created the linked worktree before the first runnable task rather than after it; this protected the baseline from the first code change, with no product behavior cost.
+- Used a private loopback PostgreSQL test cluster instead of Kennedy's application database; local tests do not establish managed-provider compatibility.
+- Compiled API tests with TypeScript and Node node:test to preserve real Nest decorator metadata; frontend tests remain Vitest. Cost: two Node test-runner conventions to learn.
+- Chose strict Zod runtime validation instead of duplicating class-validator DTO rules; the unused packages were removed. Cost: DTO validation is schema-based rather than decorator-based.
+- Committed the coupled API/workspace/UI as a coherent runnable slice with a shared real-HTTP harness; cost: less granular per-task commit bisection.
+- Kept hosted CI manual-dispatch only; cost: no hosted CI result is claimed until a user-authorized run.
+
+Post-fix review process intentionally uses regression tests and a full suite rather than asking a second reviewer to re-read the same diff. This is not labelled a second independent approval.

@@ -108,3 +108,7 @@ Trust authentication is used only for the ephemeral loopback-bound fixture clust
 ### PostgreSQL timezone invariant
 
 Application pg connections explicitly request UTC and startup verifies the effective session timezone. The raw-pg regression caught incorrect persistence with the adapter against a non-UTC server default. Do not supply conflicting timezone startup options in DATABASE_URL. If a managed transaction pooler rejects startup options, use a provider-supported direct/session connection or resolve its UTC configuration before proceeding; hosted pooler compatibility has not been verified.
+
+### Prepared local environment
+
+The implementation checkout has an ignored .env prepared with two independently generated server secrets and a blank DATABASE_URL, unless an existing .env was present (in which case it was preserved). Enter your development database URL locally before migrations/startup. No actual secret values are documented or published. A fresh clone still uses the .env.example setup above.
