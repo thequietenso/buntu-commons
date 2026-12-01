@@ -29,8 +29,17 @@ buntu-commons/
 │   │       ├── App.tsx                 # semantic shell, routes, UI role gates
 │   │       ├── app/auth.tsx            # memory-only auth context
 │   │       ├── components/             # reusable resource card
-│   │       ├── features/               # auth, board, spaces, bookings, staff, admin
-│   │       ├── lib/                    # HTTP, venue time, WebSocket client
+│   │       ├── features/
+│   │       │   ├── auth/AuthPage.tsx    # sign-in and member registration
+│   │       │   ├── board/Board.tsx      # current live board and future browsing
+│   │       │   ├── spaces/SpaceDetails.tsx # resource details and reservation form
+│   │       │   ├── bookings/Bookings.tsx   # member bookings, cancellation, QR display
+│   │       │   ├── staff/CheckIn.tsx    # manual token arrival and checkout
+│   │       │   └── admin/Admin.tsx     # location/resource/account administration
+│   │       ├── lib/
+│   │       │   ├── api.ts              # REST client, data hooks, paged location loading
+│   │       │   ├── realtime.ts         # single-use ticket auth and WS reconnect
+│   │       │   └── time.ts             # venue-local conversion and refresh boundaries
 │   │       └── styles.css              # source-owned tactile material system
 │   └── realtime/
 │       ├── Cargo.toml / Cargo.lock     # Cargo, not an npm workspace

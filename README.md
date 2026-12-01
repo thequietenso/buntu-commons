@@ -30,17 +30,93 @@ The board represents reservations and verified arrivals, not sensor-measured phy
 
 ## Stack and structure
 
+Buntu Commons uses an **npm-workspaces monorepo** for the frontend, API and shared TypeScript contracts. Cargo manages the Rust realtime service separately. NestJS is a modular backend, not a microservice per feature.
+
 ```text
-apps/api/            NestJS, Prisma, PostgreSQL; migrations and module-local logic
-apps/web/            React, Vite, React Router, Context; source-owned CSS/SVG
-apps/realtime/       Rust, Tokio, Axum; native WebSocket, not Socket.IO
-packages/contracts/ TypeScript API types and versioned event schema
-scripts/             Development, documentation and protected test orchestration
-tests/               Real database/service/browser acceptance
-docs/                Architecture, DOM, project map, API and learning documentation
+buntu-commons/
+├── apps/
+│   ├── web/                 # React/Vite frontend
+│   ├── api/                 # NestJS API and Prisma database layer
+│   └── realtime/            # Rust/Axum WebSocket service
+├── packages/contracts/      # Shared API types, event schema and fixtures
+├── scripts/                 # Dev lifecycle, guarded DB tests and doc checks
+├── tests/                   # Workspace, database, service and browser checks
+└── docs/                    # Architecture, DOM, API, setup and learning guides
 ```
 
-npm manages exactly the API, web and contracts workspaces. Cargo owns the Rust crate and Cargo.lock. No microservice per domain or Redis dependency.
+### Frontend — `apps/web`
+
+React, TypeScript, Vite and React Router handle the interface. Authentication state uses React Context; HTTP, venue-local time conversion and realtime connections have dedicated helpers.
+
+```text
+apps/web/src/
+├── main.tsx                 # React entry point and BrowserRouter
+├── App.tsx                  # Application shell, navigation and protected routes
+├── app/
+│   └── auth.tsx             # Memory-only session state and authentication actions
+├── components/
+│   └── ResourceCard.tsx     # Shared space/availability card
+├── features/
+│   ├── auth/AuthPage.tsx    # Sign-in and member registration
+│   ├── board/Board.tsx      # Current live board and future-interval browsing
+│   ├── spaces/SpaceDetails.tsx # Space details and booking submission
+│   ├── bookings/Bookings.tsx   # Member bookings, cancellation and owner QR display
+│   ├── staff/CheckIn.tsx    # Manual arrival-token verification and checkout
+│   └── admin/Admin.tsx     # Locations, resources, accounts and role controls
+├── lib/
+│   ├── api.ts              # REST requests, data hooks and location pagination
+│   ├── realtime.ts         # Ticket-authenticated WebSocket and reconnect handling
+│   └── time.ts             # Venue timezone conversion and safe refresh timing
+└── styles.css              # Responsive application styling
+```
+
+Frontend tests live beside the components/helpers they exercise. UI route gates control navigation, but **the API independently enforces authorization**. Access tokens stay in memory; reloading requires signing in again.
+
+### Backend — `apps/api`
+
+NestJS, TypeScript, Prisma and PostgreSQL own authentication, booking decisions and persistence. Controllers expose HTTP routes; services implement business rules; Prisma and database constraints enforce stored-data integrity.
+
+```text
+apps/api/
+├── prisma/
+│   ├── schema.prisma       # Persisted models and relations
+│   └── migrations/         # Versioned schema, checks and overlap exclusion
+├── prisma.config.ts        # Prisma CLI configuration and root .env loading
+└── src/
+    ├── main.ts             # API startup, global /api/v1 prefix, CORS and body limit
+    ├── app.module.ts       # Composition, throttling and health endpoints
+    ├── auth/               # Registration/login, password hashing, JWT guard, WS tickets
+    ├── users/              # Administrator account status and role management
+    ├── locations/          # Venue creation, timezone and active status
+    ├── resources/          # Space management, availability and resource locks
+    ├── bookings/           # Interval validation, transactional reservation lifecycle
+    ├── check-in/           # Arrival tokens, replay protection and checkout
+    ├── events/             # Non-personal invalidations and durable outbox delivery
+    ├── prisma/             # Database client lifecycle and UTC session invariant
+    ├── common/             # Environment, strict validation, security and safe errors
+    ├── test/               # API unit tests compiled for Node's test runner
+    ├── bootstrap-admin.ts  # Explicit, development-confirmed administrator creation
+    └── seed.ts             # Opt-in synthetic development data
+```
+
+PostgreSQL is the authority for booking availability. Half-open booking intervals allow adjacent reservations, while a database exclusion constraint prevents overlapping active bookings. State changes and outbox records commit together. Prisma-generated client files and compiled `dist/` output are local build artifacts, not committed source.
+
+### Realtime and shared contracts
+
+- **`apps/realtime/src/main.rs`** loads configuration and starts the Rust service.
+- **`apps/realtime/src/lib.rs`** handles authenticated event intake, connection tickets and WebSocket fan-out. This is native WebSocket, not Socket.IO; Rust does not decide whether a booking is valid.
+- **`packages/contracts/src/`** contains shared TypeScript API/event types; `schemas/` and `fixtures/` describe and exercise the cross-language event boundary.
+- There is no Redis dependency and no independently deployed Nest service for each domain.
+
+### How the layers communicate
+
+1. The frontend sends an authenticated REST request to the NestJS API.
+2. The API validates input/permissions and performs the database transaction.
+3. A resource-changing transaction also writes a durable outbox event.
+4. The outbox worker delivers that invalidation to the Rust service.
+5. Rust notifies authenticated browser connections; the frontend refetches the authoritative REST snapshot.
+
+For the full repository map, see [project structure](docs/02-project-structure.md). For page/DOM hierarchy and detailed request/state transitions, see [DOM structure](docs/01-dom-structure.md) and [logic flow](docs/logic-flow.md).
 
 ## Get started
 
