@@ -1,0 +1,40 @@
+{
+  "name": "buntu-commons",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/contracts"
+  ],
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w @buntu-commons/contracts && npm run build -w @buntu-commons/api && npm run build -w @buntu-commons/web && cargo build --manifest-path apps/realtime/Cargo.toml",
+    "typecheck": "npm run build -w @buntu-commons/api && npm run typecheck -w @buntu-commons/web",
+    "lint": "npm run typecheck && prettier --check apps/api/src apps/web/src packages/contracts/src scripts tests && cargo fmt --check --manifest-path apps/realtime/Cargo.toml",
+    "test:workspace": "node --test tests/workspace.test.mjs tests/docs.test.mjs",
+    "test": "npm run test:workspace && npm test -w @buntu-commons/api && npm test -w @buntu-commons/web && cargo test --manifest-path apps/realtime/Cargo.toml",
+    "test:db": "node scripts/test-db.mjs",
+    "test:e2e": "playwright test",
+    "db:generate": "npm exec -w @buntu-commons/api -- prisma generate",
+    "db:deploy": "npm exec -w @buntu-commons/api -- prisma migrate deploy",
+    "db:seed": "npm run seed -w @buntu-commons/api",
+    "check:docs": "node scripts/check-docs.mjs",
+    "admin:create": "node apps/api/dist/bootstrap-admin.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "prettier": "3.10.1",
+    "prisma": "7.10.1",
+    "typescript": "7.0.2",
+    "ws": "8.23.1"
+  },
+  "overrides": {
+    "effect": "3.22.5"
+  }
+}
